@@ -1,0 +1,1712 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DDEMP Couffo — Revue Trimestrielle 2026-2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              950: '#060F1E',
+              900: '#0A192F',
+              800: '#102A43',
+              700: '#1E3A5F',
+              600: '#2B4C7E',
+              100: '#E6EEF8',
+              50: '#F2F6FC'
+            },
+            gold: {
+              700: '#8F6500',
+              600: '#B8860B',
+              500: '#D4AF37',
+              400: '#E5C453',
+              200: '#F5E7B2',
+              100: '#FBF5DF'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F2F5F9;
+      color: #0F172A;
+    }
+
+    /* Champs de saisie intégrés dans les tableaux */
+    .cell-input {
+      width: 100%;
+      min-width: 58px;
+      padding: 5px 7px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      background-color: #FFFFFF;
+      text-align: right;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #0A192F;
+      transition: all 0.15s ease;
+    }
+    .cell-input:focus {
+      outline: none;
+      border-color: #B8860B;
+      box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.25);
+      background-color: #FFFDF7;
+    }
+    .cell-input-text {
+      text-align: left;
+      min-width: 150px;
+    }
+    .cell-auto {
+      background-color: #F2F6FC;
+      font-weight: 700;
+      color: #0A192F;
+      text-align: right;
+      padding: 6px 8px;
+    }
+    .row-total-cs {
+      background-color: #FBF5DF;
+      font-weight: 800;
+      color: #8F6500;
+      border-top: 2px solid #D4AF37;
+      border-bottom: 2px solid #D4AF37;
+    }
+    .row-total-ddemp {
+      background-color: #0A192F;
+      font-weight: 800;
+      color: #F5E7B2;
+    }
+
+    /* Mise en page propre pour export PDF */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 9.5pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-area {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+        page-break-inside: auto;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+      thead {
+        display: table-header-group;
+      }
+      th, td {
+        border: 1px solid #94A3B8 !important;
+        padding: 4px 6px !important;
+        font-size: 8pt !important;
+      }
+      .cell-input {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Zone de notifications (remplace alert) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- En-tête officiel visible lors de l'impression / PDF -->
+  <div id="official-print-header" class="hidden print-only border-b-2 border-amber-600 pb-3 mb-4">
+    <div class="flex justify-between items-start">
+      <div>
+        <p class="text-xs font-bold uppercase text-slate-700">République du Bénin — Ministère des Enseignements Maternel et Primaire (MEMP)</p>
+        <p class="text-sm font-extrabold text-blue-950">Direction Départementale des Enseignements Maternel et Primaire du Couffo (DDEMP-Couffo)</p>
+      </div>
+      <div class="text-right">
+        <span class="px-2.5 py-0.5 border border-amber-700 text-amber-800 font-bold text-xs uppercase rounded">Revue Trimestrielle 2026-2027</span>
+        <p id="print-title" class="text-xs font-bold text-slate-900 mt-1"></p>
+        <p id="print-meta" class="text-[11px] text-slate-500"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       1. ÉCRAN DE CONNEXION SÉCURISÉ PAR CODE PIN (4 CHIFFRES)
+       ===================================================================== -->
+  <div id="login-screen" class="flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 no-print">
+    <div class="max-w-lg w-full bg-white rounded-2xl shadow-2xl overflow-hidden border-t-4 border-gold-500">
+      <!-- Bandeau supérieur -->
+      <div class="bg-navy-900 px-6 py-6 text-center border-b border-gold-600/40">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center shadow-lg border border-gold-200 mb-3">
+          <svg class="w-7 h-7 text-navy-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <p class="text-xs font-bold uppercase tracking-widest text-gold-400">DDEMP — Couffo (2026-2027)</p>
+        <h1 class="text-xl font-extrabold text-white mt-1">Portail de Collecte &amp; Revue Trimestrielle</h1>
+        <p class="text-xs text-slate-300 mt-1">Accès sécurisé par Circonscription Scolaire et Direction Départementale</p>
+      </div>
+
+      <!-- Formulaire de connexion -->
+      <form onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-5">
+        <div>
+          <label for="login-profile" class="block text-xs font-bold uppercase tracking-wider text-navy-900 mb-1.5">
+            1. Sélectionnez votre siège / profil
+          </label>
+          <select id="login-profile" required class="w-full rounded-xl border-2 border-slate-300 px-3.5 py-3 text-sm font-bold text-navy-900 bg-navy-50/40 focus:outline-none focus:border-gold-600 cursor-pointer">
+            <optgroup label="Direction Départementale (Consolidation)">
+              <option value="DDEMP">DDEMP COUFFO — Direction Départementale</option>
+            </optgroup>
+            <optgroup label="Circonscriptions Scolaires (Saisie décentralisée)">
+              <option value="APLAHOUE_1">CS APLAHOUE 1 (C/CS + 2 zones CP)</option>
+              <option value="APLAHOUE_2">CS APLAHOUE 2 (C/CS + 3 zones CP)</option>
+              <option value="DJAKOTOMEY_1">CS DJAKOTOMEY 1 (C/CS + 2 zones CP)</option>
+              <option value="DJAKOTOMEY_2">CS DJAKOTOMEY 2 (C/CS + 2 zones CP)</option>
+              <option value="DOGBO">CS DOGBO (C/CS + 4 zones CP)</option>
+              <option value="KLOUEKANME_1">CS KLOUEKANME 1 (C/CS + 3 zones CP)</option>
+              <option value="KLOUEKANME_2">CS KLOUEKANME 2 (C/CS + 3 zones CP)</option>
+              <option value="LALO">CS LALO (C/CS + 4 zones CP)</option>
+              <option value="TOVIKLIN">CS TOVIKLIN (C/CS + 3 zones CP)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div>
+          <label for="login-pin" class="block text-xs font-bold uppercase tracking-wider text-navy-900 mb-1.5">
+            2. Entrez votre code PIN à 4 chiffres
+          </label>
+          <input
+            type="password"
+            id="login-pin"
+            inputmode="numeric"
+            maxlength="4"
+            pattern="[0-9]{4}"
+            placeholder="••••"
+            required
+            class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-center text-2xl font-extrabold tracking-[0.6em] text-navy-900 focus:outline-none focus:border-gold-600"
+          />
+          <p id="login-error" class="hidden text-xs font-bold text-rose-600 mt-2 text-center"></p>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-gold-600 via-gold-500 to-gold-600 hover:from-gold-500 hover:to-gold-400 text-navy-950 font-extrabold text-sm uppercase tracking-wider shadow-lg transition cursor-pointer">
+          Accéder à mon espace →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. ESPACE DE TRAVAIL CONNECTÉ (VERROUILLÉ SUR LE PROFIL)
+       ===================================================================== -->
+  <div id="workspace-screen" class="hidden flex-1 flex flex-col">
+    <!-- Barre de navigation supérieure -->
+    <header class="bg-navy-900 text-white border-b-4 border-gold-600 shadow-lg sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Identité du siège connecté -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center font-extrabold text-navy-950 text-sm shadow border border-gold-200 shrink-0">
+            MEMP
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="badge-role" class="px-2 py-0.5 rounded bg-gold-500 text-navy-950 font-extrabold text-[11px] uppercase"></span>
+              <span class="text-xs text-gold-200 font-semibold">Canevas 2026-2027</span>
+            </div>
+            <h2 id="header-seat-name" class="text-base sm:text-lg font-extrabold tracking-tight text-white"></h2>
+          </div>
+        </div>
+
+        <!-- Actions globales -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center bg-navy-800 rounded-lg px-2.5 py-1.5 border border-navy-600">
+            <label for="trimestre-select" class="text-xs text-gold-200 font-medium mr-1.5">Période :</label>
+            <select id="trimestre-select" onchange="changeTrimestre(this.value)" class="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer">
+              <option value="T1" class="bg-navy-900">1er Trimestre</option>
+              <option value="T2" class="bg-navy-900">2ème Trimestre</option>
+              <option value="T3" class="bg-navy-900">3ème Trimestre</option>
+            </select>
+          </div>
+
+          <button onclick="exportPDF()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gradient-to-r from-gold-600 to-gold-500 hover:from-gold-500 hover:to-gold-400 text-navy-950 font-extrabold text-xs shadow transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="btn-pdf-label">Exporter PDF</span>
+          </button>
+
+          <button onclick="logout()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs shadow transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            Déconnexion
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sous-barre d'outils métier (spécifique CS ou DDEMP) + Onglets -->
+    <section class="bg-white border-b border-slate-200 shadow-xs no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div id="role-toolbar" class="flex flex-wrap items-center gap-2">
+          <!-- Boutons contextuels selon CS ou DDEMP -->
+        </div>
+        <div id="save-status" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+          ● Sauvegarde automatique active
+        </div>
+      </div>
+
+      <!-- Navigation des onglets du canevas -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto">
+        <nav id="tabs-bar" class="flex space-x-1 border-t border-slate-100 pt-2 pb-1 min-w-max"></nav>
+      </div>
+    </section>
+
+    <!-- Zone d'affichage principale -->
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 print-area">
+      <!-- Rendu dynamique -->
+    </main>
+
+    <footer class="bg-navy-950 text-slate-400 text-xs py-3.5 border-t border-gold-600/30 mt-8 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-2">
+        <span>DDEMP-Couffo • Revue Trimestrielle 2026-2027</span>
+        <span class="text-gold-400 font-semibold">Espace cloisonné par code PIN • Consolidation départementale</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * CODES PIN OFFICIELS & DÉCOUPAGE EXACT DES ZONES CP PAR CS
+     */
+    const AUTH_CREDENTIALS = {
+      APLAHOUE_1: '1001',
+      APLAHOUE_2: '1002',
+      DJAKOTOMEY_1: '2001',
+      DJAKOTOMEY_2: '2002',
+      DOGBO: '3001',
+      KLOUEKANME_1: '4001',
+      KLOUEKANME_2: '4002',
+      LALO: '5001',
+      TOVIKLIN: '6001',
+      DDEMP: '0000'
+    };
+
+    const CS_LIST = [
+      { id: 'APLAHOUE_1', name: 'APLAHOUE 1', actors: ['C/CS', 'CP 1', 'CP 2'] },
+      { id: 'APLAHOUE_2', name: 'APLAHOUE 2', actors: ['C/CS', 'CP 1', 'CP 2', 'CP 3'] },
+      { id: 'DJAKOTOMEY_1', name: 'DJAKOTOMEY 1', actors: ['C/CS', 'CP 1', 'CP 2'] },
+      { id: 'DJAKOTOMEY_2', name: 'DJAKOTOMEY 2', actors: ['C/CS', 'CP 1', 'CP 2'] },
+      { id: 'DOGBO', name: 'DOGBO', actors: ['C/CS', 'CP 1', 'CP 2', 'CP 3', 'CP 4'] },
+      { id: 'KLOUEKANME_1', name: 'KLOUEKANME 1', actors: ['C/CS', 'CP 1', 'CP 2', 'CP 3'] },
+      { id: 'KLOUEKANME_2', name: 'KLOUEKANME 2', actors: ['C/CS', 'CP 1', 'CP 2', 'CP 3'] },
+      { id: 'LALO', name: 'LALO', actors: ['C/CS', 'CP 1', 'CP 2', 'CP 3', 'CP 4'] },
+      { id: 'TOVIKLIN', name: 'TOVIKLIN', actors: ['C/CS', 'CP 1', 'CP 2', 'CP 3'] }
+    ];
+
+    const EVAL_LEVELS = ['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2'];
+
+    const IMPACT_ITEMS = [
+      { key: 'ind41', code: '4.1', label: 'Visites et inspections de classes réalisées' },
+      { key: 'ind42', code: '4.2', label: 'Visites d’écoles réalisées' },
+      { key: 'ind43', code: '4.3', label: 'Suivis et encadrements des directeurs (EM & EP)' },
+      { key: 'ind44', code: '4.4', label: 'Animation des séances d’Unités Pédagogiques (UP)' },
+      { key: 'ind45', code: '4.5', label: 'Formations groupées des enseignants réalisées' }
+    ];
+
+    const STORAGE_KEY = 'ddemp_couffo_pin_app_2026_2027';
+
+    let state = {
+      currentUser: null, // 'DDEMP' ou un id de CS_LIST
+      trimestre: 'T1',
+      activeTab: 'stats',
+      db: {}
+    };
+
+    /**
+     * Structure de données vierge conforme au canevas 2026-2027 pour une CS
+     */
+    function createEmptyCSRecord(csObj) {
+      const stats = {};
+      const activites = {};
+      const concertations = {};
+
+      csObj.actors.forEach(actor => {
+        stats[actor] = {
+          ecolesMat: 0, sectionsMat: 0,
+          ecolesPri: 0, classesPri: 0,
+          ensMatH: 0, ensMatF: 0,
+          ensPriH: 0, ensPriF: 0,
+          upEp: 0, upEm: 0
+        };
+        activites[actor] = {
+          visiteClassePrev: 0, visiteClasseReal: 0,
+          visiteEcolePrev: 0, visiteEcoleReal: 0,
+          suiviDirEmPrev: 0, suiviDirEmReal: 0,
+          suiviDirEpPrev: 0, suiviDirEpReal: 0,
+          seanceUpPrev: 0, seanceUpReal: 0,
+          formGrpPrev: 0, formGrpReal: 0
+        };
+        concertations[actor] = { prevu: 0, realise: 0 };
+      });
+
+      const impacts = {};
+      IMPACT_ITEMS.forEach(it => {
+        impacts[it.key] = { prevu: 0, realise: 0, beneficiaires: 0 };
+      });
+
+      const evaluation = {};
+      EVAL_LEVELS.forEach(lvl => {
+        evaluation[lvl] = {
+          inscritsF: 0, inscritsG: 0,
+          evaluesF: 0, evaluesG: 0,
+          moyenneF: 0, moyenneG: 0
+        };
+      });
+
+      return {
+        updatedAt: null,
+        stats,
+        activites,
+        concertations,
+        autresActivites: [{ lieu: '', periode: '', designation: '', participants: 0 }],
+        impacts,
+        evaluation,
+        problemes: [{ designation: '', ampleur: 0, observation: '' }],
+        commentaire: ''
+      };
+    }
+
+    function ensureTrimestre(trim) {
+      if (!state.db[trim]) state.db[trim] = {};
+      CS_LIST.forEach(cs => {
+        if (!state.db[trim][cs.id]) {
+          state.db[trim][cs.id] = createEmptyCSRecord(cs);
+        }
+      });
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state.db = JSON.parse(raw);
+      } catch (e) {
+        console.error(e);
+      }
+      ensureTrimestre(state.trimestre);
+    }
+
+    function saveDB(notify = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
+        const el = document.getElementById('save-status');
+        if (el) {
+          el.textContent = `● Enregistré à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+        }
+        if (notify) showToast('Données enregistrées avec succès dans votre navigateur.');
+      } catch (e) {
+        showToast('Erreur lors de la sauvegarde locale.', 'error');
+      }
+    }
+
+    function showToast(msg, type = 'ok') {
+      const box = document.getElementById('toast-box');
+      const div = document.createElement('div');
+      div.className = type === 'ok'
+        ? 'bg-navy-900 text-white border-l-4 border-gold-500 px-4 py-3 rounded-lg shadow-xl text-xs font-semibold pointer-events-auto transition-opacity duration-300'
+        : 'bg-rose-800 text-white border-l-4 border-rose-300 px-4 py-3 rounded-lg shadow-xl text-xs font-semibold pointer-events-auto transition-opacity duration-300';
+      div.textContent = msg;
+      box.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 300);
+      }, 3200);
+    }
+
+    function fmt(n) {
+      return (Number(n) || 0).toLocaleString('fr-FR');
+    }
+
+    function pct(real, prev) {
+      const r = Number(real) || 0;
+      const p = Number(prev) || 0;
+      if (p <= 0) return '0,0%';
+      return ((r * 100) / p).toFixed(1).replace('.', ',') + '%';
+    }
+
+    function pctNum(real, prev) {
+      const r = Number(real) || 0;
+      const p = Number(prev) || 0;
+      if (p <= 0) return 0;
+      return (r * 100) / p;
+    }
+
+    /**
+     * AUTHENTIFICATION PAR CODE PIN
+     */
+    function handleLogin(event) {
+      event.preventDefault();
+      const profile = document.getElementById('login-profile').value;
+      const pin = document.getElementById('login-pin').value.trim();
+      const errEl = document.getElementById('login-error');
+
+      if (AUTH_CREDENTIALS[profile] === pin) {
+        errEl.classList.add('hidden');
+        state.currentUser = profile;
+        state.activeTab = profile === 'DDEMP' ? 'synthese' : 'stats';
+        document.getElementById('login-pin').value = '';
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('workspace-screen').classList.remove('hidden');
+        renderWorkspace();
+        const label = profile === 'DDEMP' ? 'Direction Départementale (DDEMP)' : `CS ${CS_LIST.find(c => c.id === profile).name}`;
+        showToast(`Bienvenue dans l'espace sécurisé : ${label}`);
+      } else {
+        errEl.textContent = 'Code PIN incorrect pour ce siège. Veuillez vérifier vos 4 chiffres.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function logout() {
+      state.currentUser = null;
+      document.getElementById('workspace-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      showToast('Session verrouillée.');
+    }
+
+    function changeTrimestre(trim) {
+      state.trimestre = trim;
+      ensureTrimestre(trim);
+      renderWorkspace();
+      showToast(`Période sélectionnée : ${trim} 2026-2027`);
+    }
+
+    /**
+     * CALCULS DES TOTAUX D'UNE CS ET DE LA DDEMP
+     */
+    function getCSTotals(csId) {
+      const csObj = CS_LIST.find(c => c.id === csId);
+      const rec = state.db[state.trimestre][csId];
+
+      const stats = {
+        ecolesMat: 0, sectionsMat: 0, ecolesPri: 0, classesPri: 0,
+        ensMatH: 0, ensMatF: 0, ensPriH: 0, ensPriF: 0, upEp: 0, upEm: 0
+      };
+      const act = {
+        visiteClassePrev: 0, visiteClasseReal: 0,
+        visiteEcolePrev: 0, visiteEcoleReal: 0,
+        suiviDirEmPrev: 0, suiviDirEmReal: 0,
+        suiviDirEpPrev: 0, suiviDirEpReal: 0,
+        seanceUpPrev: 0, seanceUpReal: 0,
+        formGrpPrev: 0, formGrpReal: 0
+      };
+      const conc = { prevu: 0, realise: 0 };
+
+      csObj.actors.forEach(actor => {
+        const s = rec.stats[actor];
+        Object.keys(stats).forEach(k => stats[k] += Number(s[k]) || 0);
+
+        const a = rec.activites[actor];
+        Object.keys(act).forEach(k => act[k] += Number(a[k]) || 0);
+
+        const c = rec.concertations[actor];
+        conc.prevu += Number(c.prevu) || 0;
+        conc.realise += Number(c.realise) || 0;
+      });
+
+      const evalTot = {
+        inscritsF: 0, inscritsG: 0, inscritsT: 0,
+        evaluesF: 0, evaluesG: 0, evaluesT: 0,
+        moyenneF: 0, moyenneG: 0, moyenneT: 0
+      };
+      EVAL_LEVELS.forEach(lvl => {
+        const e = rec.evaluation[lvl];
+        evalTot.inscritsF += Number(e.inscritsF) || 0;
+        evalTot.inscritsG += Number(e.inscritsG) || 0;
+        evalTot.evaluesF += Number(e.evaluesF) || 0;
+        evalTot.evaluesG += Number(e.evaluesG) || 0;
+        evalTot.moyenneF += Number(e.moyenneF) || 0;
+        evalTot.moyenneG += Number(e.moyenneG) || 0;
+      });
+      evalTot.inscritsT = evalTot.inscritsF + evalTot.inscritsG;
+      evalTot.evaluesT = evalTot.evaluesF + evalTot.evaluesG;
+      evalTot.moyenneT = evalTot.moyenneF + evalTot.moyenneG;
+
+      const isFilled = (stats.ecolesMat + stats.ecolesPri + act.visiteClassePrev + evalTot.inscritsT) > 0;
+
+      return { stats, act, conc, evalTot, isFilled };
+    }
+
+    function getDDEMPTotals() {
+      const stats = {
+        ecolesMat: 0, sectionsMat: 0, ecolesPri: 0, classesPri: 0,
+        ensMatH: 0, ensMatF: 0, ensPriH: 0, ensPriF: 0, upEp: 0, upEm: 0
+      };
+      const act = {
+        visiteClassePrev: 0, visiteClasseReal: 0,
+        visiteEcolePrev: 0, visiteEcoleReal: 0,
+        suiviDirEmPrev: 0, suiviDirEmReal: 0,
+        suiviDirEpPrev: 0, suiviDirEpReal: 0,
+        seanceUpPrev: 0, seanceUpReal: 0,
+        formGrpPrev: 0, formGrpReal: 0
+      };
+      const conc = { prevu: 0, realise: 0 };
+      const evalByLevel = {};
+      EVAL_LEVELS.forEach(lvl => {
+        evalByLevel[lvl] = { inscritsF: 0, inscritsG: 0, evaluesF: 0, evaluesG: 0, moyenneF: 0, moyenneG: 0 };
+      });
+      const evalTot = {
+        inscritsF: 0, inscritsG: 0, inscritsT: 0,
+        evaluesF: 0, evaluesG: 0, evaluesT: 0,
+        moyenneF: 0, moyenneG: 0, moyenneT: 0
+      };
+
+      let filledCount = 0;
+
+      CS_LIST.forEach(cs => {
+        const t = getCSTotals(cs.id);
+        if (t.isFilled) filledCount++;
+
+        Object.keys(stats).forEach(k => stats[k] += t.stats[k]);
+        Object.keys(act).forEach(k => act[k] += t.act[k]);
+        conc.prevu += t.conc.prevu;
+        conc.realise += t.conc.realise;
+
+        const rec = state.db[state.trimestre][cs.id];
+        EVAL_LEVELS.forEach(lvl => {
+          const e = rec.evaluation[lvl];
+          evalByLevel[lvl].inscritsF += Number(e.inscritsF) || 0;
+          evalByLevel[lvl].inscritsG += Number(e.inscritsG) || 0;
+          evalByLevel[lvl].evaluesF += Number(e.evaluesF) || 0;
+          evalByLevel[lvl].evaluesG += Number(e.evaluesG) || 0;
+          evalByLevel[lvl].moyenneF += Number(e.moyenneF) || 0;
+          evalByLevel[lvl].moyenneG += Number(e.moyenneG) || 0;
+        });
+
+        evalTot.inscritsF += t.evalTot.inscritsF;
+        evalTot.inscritsG += t.evalTot.inscritsG;
+        evalTot.inscritsT += t.evalTot.inscritsT;
+        evalTot.evaluesF += t.evalTot.evaluesF;
+        evalTot.evaluesG += t.evalTot.evaluesG;
+        evalTot.evaluesT += t.evalTot.evaluesT;
+        evalTot.moyenneF += t.evalTot.moyenneF;
+        evalTot.moyenneG += t.evalTot.moyenneG;
+        evalTot.moyenneT += t.evalTot.moyenneT;
+      });
+
+      return { stats, act, conc, evalByLevel, evalTot, filledCount };
+    }
+
+    /**
+     * MUTATIONS DES DONNÉES SAISIES PAR UNE CS
+     */
+    function setNestedNum(csId, section, subKey, field, val) {
+      if (state.currentUser !== csId) return;
+      state.db[state.trimestre][csId][section][subKey][field] = Math.max(0, Number(val) || 0);
+      state.db[state.trimestre][csId].updatedAt = new Date().toISOString();
+      saveDB(false);
+      renderMainContent();
+    }
+
+    function setAutreAct(csId, idx, field, val) {
+      if (state.currentUser !== csId) return;
+      const item = state.db[state.trimestre][csId].autresActivites[idx];
+      item[field] = field === 'participants' ? Math.max(0, Number(val) || 0) : val;
+      state.db[state.trimestre][csId].updatedAt = new Date().toISOString();
+      saveDB(false);
+    }
+
+    function addAutreAct(csId) {
+      if (state.currentUser !== csId) return;
+      state.db[state.trimestre][csId].autresActivites.push({ lieu: '', periode: '', designation: '', participants: 0 });
+      saveDB(false);
+      renderMainContent();
+    }
+
+    function setProbleme(csId, idx, field, val) {
+      if (state.currentUser !== csId) return;
+      const item = state.db[state.trimestre][csId].problemes[idx];
+      item[field] = field === 'ampleur' ? Math.min(100, Math.max(0, Number(val) || 0)) : val;
+      state.db[state.trimestre][csId].updatedAt = new Date().toISOString();
+      saveDB(false);
+    }
+
+    function addProbleme(csId) {
+      if (state.currentUser !== csId) return;
+      state.db[state.trimestre][csId].problemes.push({ designation: '', ampleur: 0, observation: '' });
+      saveDB(false);
+      renderMainContent();
+    }
+
+    function setCommentaire(csId, val) {
+      if (state.currentUser !== csId) return;
+      state.db[state.trimestre][csId].commentaire = val;
+      state.db[state.trimestre][csId].updatedAt = new Date().toISOString();
+      saveDB(false);
+    }
+
+    /**
+     * RENDU DE L'INTERFACE CONNECTÉE
+     */
+    function renderWorkspace() {
+      const isDDEMP = state.currentUser === 'DDEMP';
+      const csObj = !isDDEMP ? CS_LIST.find(c => c.id === state.currentUser) : null;
+
+      // En-tête et infos impression
+      document.getElementById('badge-role').textContent = isDDEMP ? 'Direction Départementale' : 'Circonscription Scolaire';
+      document.getElementById('header-seat-name').textContent = isDDEMP
+        ? `DDEMP Couffo — Consolidation des 9 CS (${state.trimestre})`
+        : `CS ${csObj.name} — Acteurs : ${csObj.actors.join(' • ')}`;
+      document.getElementById('btn-pdf-label').textContent = isDDEMP ? 'Exporter Rapport DDEMP (PDF)' : 'Exporter Fiche CS (PDF)';
+      document.getElementById('print-title').textContent = isDDEMP
+        ? `Rapport Départemental Consolidé (9 CS) — ${state.trimestre} 2026-2027`
+        : `Circonscription Scolaire de ${csObj.name} — ${state.trimestre} 2026-2027`;
+      document.getElementById('print-meta').textContent = `Édité le ${new Date().toLocaleDateString('fr-FR')}`;
+
+      // Barre d'outils selon le rôle
+      const toolbar = document.getElementById('role-toolbar');
+      if (isDDEMP) {
+        toolbar.innerHTML = `
+          <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-xs shadow-xs transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Synchroniser / Importer fichier CS (.json)
+            <input type="file" accept=".json" onchange="importCSJson(event)" class="hidden" />
+          </label>
+          <button onclick="downloadAppHTML()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-300 font-bold text-xs transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Télécharger l'application (.html)
+          </button>
+        `;
+      } else {
+        toolbar.innerHTML = `
+          <button onclick="saveDB(true)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-300 font-bold text-xs shadow-xs transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+            </svg>
+            Enregistrer les données
+          </button>
+          <button onclick="exportCSJson('${csObj.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-xs shadow-xs transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Synchroniser / Exporter fichier CS (.json)
+          </button>
+        `;
+      }
+
+      // Onglets disponibles
+      const tabs = isDDEMP
+        ? [
+            { id: 'synthese', label: '0. Tableau de bord DDEMP' },
+            { id: 'stats', label: '1. Données statistiques' },
+            { id: 'activites', label: '2. Activités menées' },
+            { id: 'trimestre', label: '3. Activités du trimestre' },
+            { id: 'impacts', label: '4. Résultats & Impacts' },
+            { id: 'evaluation', label: '5. Résultats évaluation (CI-CM2)' },
+            { id: 'problemes', label: '6. Problèmes majeurs' },
+            { id: 'commentaires', label: '7. Commentaires' }
+          ]
+        : [
+            { id: 'stats', label: '1. Données statistiques' },
+            { id: 'activites', label: '2. Activités menées' },
+            { id: 'trimestre', label: '3. Activités du trimestre' },
+            { id: 'impacts', label: '4. Résultats & Impacts' },
+            { id: 'evaluation', label: '5. Résultats évaluation (CI-CM2)' },
+            { id: 'problemes', label: '6. Problèmes majeurs' },
+            { id: 'commentaires', label: '7. Commentaires' }
+          ];
+
+      document.getElementById('tabs-bar').innerHTML = tabs.map(t => {
+        const active = state.activeTab === t.id;
+        return `
+          <button onclick="switchTab('${t.id}')" class="px-3.5 py-2 rounded-t-lg text-xs transition cursor-pointer whitespace-nowrap ${
+            active
+              ? 'bg-navy-900 text-gold-400 border-b-2 border-gold-500 font-bold'
+              : 'text-slate-600 hover:text-navy-900 hover:bg-slate-100 font-medium'
+          }">
+            ${t.label}
+          </button>
+        `;
+      }).join('');
+
+      renderMainContent();
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      renderWorkspace();
+    }
+
+    function renderMainContent() {
+      const container = document.getElementById('main-content');
+      switch (state.activeTab) {
+        case 'synthese': container.innerHTML = renderDDEMPDashboard(); break;
+        case 'stats': container.innerHTML = renderStatsTab(); break;
+        case 'activites': container.innerHTML = renderActivitesTab(); break;
+        case 'trimestre': container.innerHTML = renderTrimestreTab(); break;
+        case 'impacts': container.innerHTML = renderImpactsTab(); break;
+        case 'evaluation': container.innerHTML = renderEvaluationTab(); break;
+        case 'problemes': container.innerHTML = renderProblemesTab(); break;
+        case 'commentaires': container.innerHTML = renderCommentairesTab(); break;
+      }
+    }
+
+    /**
+     * VUE 0 : TABLEAU DE BORD DE CONSOLIDATION DDEMP
+     */
+    function renderDDEMPDashboard() {
+      const d = getDDEMPTotals();
+      const totalEcoles = d.stats.ecolesMat + d.stats.ecolesPri;
+      const totalClasses = d.stats.sectionsMat + d.stats.classesPri;
+      const totalEns = d.stats.ensMatH + d.stats.ensMatF + d.stats.ensPriH + d.stats.ensPriF;
+      const tauxVisites = pct(d.act.visiteClasseReal, d.act.visiteClassePrev);
+
+      return `
+        <!-- Barre de statut de remontée des 9 CS -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-900">
+              État de remontée des 9 Circonscriptions Scolaires (${d.filledCount} / 9 renseignées)
+            </h3>
+            <span class="text-xs font-semibold text-gold-700">Trimestre : ${state.trimestre} 2026-2027</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2">
+            ${CS_LIST.map(cs => {
+              const ok = getCSTotals(cs.id).isFilled;
+              return `
+                <div class="p-2.5 rounded-lg border text-center ${
+                  ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50/70 border-amber-200 text-amber-900'
+                }">
+                  <p class="text-[11px] font-extrabold truncate">${cs.name}</p>
+                  <p class="text-[10px] font-bold mt-0.5">${ok ? '✓ Reçu' : '⏳ En attente'}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- 5 Cartes KPI Bleu & Or -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-t-4 border-t-navy-900">
+            <p class="text-[11px] font-bold uppercase text-slate-500">Total Écoles</p>
+            <p class="text-2xl font-extrabold text-navy-900 mt-1">${fmt(totalEcoles)}</p>
+            <p class="text-[11px] text-slate-600 mt-1">EM : <strong>${fmt(d.stats.ecolesMat)}</strong> • EP : <strong>${fmt(d.stats.ecolesPri)}</strong></p>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-t-4 border-t-gold-600">
+            <p class="text-[11px] font-bold uppercase text-slate-500">Total Classes / Sect.</p>
+            <p class="text-2xl font-extrabold text-navy-900 mt-1">${fmt(totalClasses)}</p>
+            <p class="text-[11px] text-slate-600 mt-1">Sect. EM : <strong>${fmt(d.stats.sectionsMat)}</strong> • Cl. EP : <strong>${fmt(d.stats.classesPri)}</strong></p>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-t-4 border-t-navy-900">
+            <p class="text-[11px] font-bold uppercase text-slate-500">Total Enseignants</p>
+            <p class="text-2xl font-extrabold text-navy-900 mt-1">${fmt(totalEns)}</p>
+            <p class="text-[11px] text-slate-600 mt-1">H : <strong>${fmt(d.stats.ensMatH + d.stats.ensPriH)}</strong> • F : <strong>${fmt(d.stats.ensMatF + d.stats.ensPriF)}</strong></p>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-t-4 border-t-gold-600">
+            <p class="text-[11px] font-bold uppercase text-slate-500">Exécution Visites Cl.</p>
+            <p class="text-2xl font-extrabold text-gold-700 mt-1">${tauxVisites}</p>
+            <p class="text-[11px] text-slate-600 mt-1">${fmt(d.act.visiteClasseReal)} réalisées / ${fmt(d.act.visiteClassePrev)} prévues</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-t-4 border-t-navy-900">
+            <p class="text-[11px] font-bold uppercase text-slate-500">Élèves Évalués</p>
+            <p class="text-2xl font-extrabold text-navy-900 mt-1">${fmt(d.evalTot.evaluesT)}</p>
+            <p class="text-[11px] text-slate-600 mt-1">Réussite : <strong class="text-gold-700">${pct(d.evalTot.moyenneT, d.evalTot.evaluesT)}</strong></p>
+          </div>
+        </div>
+
+        <!-- Tableau récapitulatif comparatif des 9 CS -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 text-white px-5 py-3.5 border-b-2 border-gold-500 flex justify-between items-center">
+            <h3 class="text-sm font-bold">Synthèse Comparative par Circonscription Scolaire</h3>
+            <span class="text-xs text-gold-300 font-semibold">Consolidation automatique</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead class="bg-navy-100 text-navy-950 font-bold uppercase">
+                <tr>
+                  <th class="px-3 py-2.5 border border-slate-300 text-left">Circonscription</th>
+                  <th class="px-2 py-2.5 border border-slate-300 text-right">Éc. Mat</th>
+                  <th class="px-2 py-2.5 border border-slate-300 text-right">Éc. Pri</th>
+                  <th class="px-2 py-2.5 border border-slate-300 text-right">Classes/Sect.</th>
+                  <th class="px-2 py-2.5 border border-slate-300 text-right">Enseignants</th>
+                  <th class="px-2 py-2.5 border border-slate-300 text-right">UP (EP+EM)</th>
+                  <th class="px-2 py-2.5 border border-slate-300 text-right">Visites Cl. (%)</th>
+                  <th class="px-2 py-2.5 border border-slate-300 text-right">Évalués</th>
+                  <th class="px-2 py-2.5 border border-slate-300 text-right bg-gold-100">Réussite (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${CS_LIST.map(cs => {
+                  const t = getCSTotals(cs.id);
+                  const cls = t.stats.sectionsMat + t.stats.classesPri;
+                  const ens = t.stats.ensMatH + t.stats.ensMatF + t.stats.ensPriH + t.stats.ensPriF;
+                  const ups = t.stats.upEp + t.stats.upEm;
+                  return `
+                    <tr class="hover:bg-gold-100/30">
+                      <td class="px-3 py-2 border border-slate-300 font-bold text-navy-900">${cs.name}</td>
+                      <td class="px-2 py-2 border border-slate-300 text-right">${fmt(t.stats.ecolesMat)}</td>
+                      <td class="px-2 py-2 border border-slate-300 text-right">${fmt(t.stats.ecolesPri)}</td>
+                      <td class="px-2 py-2 border border-slate-300 text-right">${fmt(cls)}</td>
+                      <td class="px-2 py-2 border border-slate-300 text-right">${fmt(ens)}</td>
+                      <td class="px-2 py-2 border border-slate-300 text-right">${fmt(ups)}</td>
+                      <td class="px-2 py-2 border border-slate-300 text-right font-semibold text-navy-800">${pct(t.act.visiteClasseReal, t.act.visiteClassePrev)}</td>
+                      <td class="px-2 py-2 border border-slate-300 text-right">${fmt(t.evalTot.evaluesT)}</td>
+                      <td class="px-2 py-2 border border-slate-300 text-right font-bold text-gold-700 bg-gold-100/40">${pct(t.evalTot.moyenneT, t.evalTot.evaluesT)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+              <tfoot>
+                <tr class="row-total-ddemp">
+                  <td class="px-3 py-3 uppercase">TOTAL DDEMP COUFFO</td>
+                  <td class="px-2 py-3 text-right">${fmt(d.stats.ecolesMat)}</td>
+                  <td class="px-2 py-3 text-right">${fmt(d.stats.ecolesPri)}</td>
+                  <td class="px-2 py-3 text-right">${fmt(totalClasses)}</td>
+                  <td class="px-2 py-3 text-right">${fmt(totalEns)}</td>
+                  <td class="px-2 py-3 text-right">${fmt(d.stats.upEp + d.stats.upEm)}</td>
+                  <td class="px-2 py-3 text-right">${tauxVisites}</td>
+                  <td class="px-2 py-3 text-right">${fmt(d.evalTot.evaluesT)}</td>
+                  <td class="px-2 py-3 text-right">${pct(d.evalTot.moyenneT, d.evalTot.evaluesT)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ONGLET 1 : DONNÉES STATISTIQUES
+     */
+    function renderStatsTab() {
+      const isDDEMP = state.currentUser === 'DDEMP';
+      const list = isDDEMP ? CS_LIST : CS_LIST.filter(c => c.id === state.currentUser);
+      const d = getDDEMPTotals().stats;
+
+      return `
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 text-white px-5 py-3.5 border-b-2 border-gold-500">
+            <h3 class="text-sm font-bold">1. Données Statistiques (1.1 Écoles/Classes • 1.2 Enseignants H/F • 1.3 Nombre d'UP)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-navy-800 text-white text-[11px] uppercase">
+                  <th rowspan="2" class="px-3 py-2 border border-navy-600 text-left">CS</th>
+                  <th rowspan="2" class="px-3 py-2 border border-navy-600 text-left">Acteurs</th>
+                  <th colspan="5" class="px-2 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">1.1 Taille physique</th>
+                  <th colspan="9" class="px-2 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">1.2 Effectif enseignants</th>
+                  <th colspan="3" class="px-2 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">1.3 Nombre d'UP</th>
+                </tr>
+                <tr class="bg-navy-100 text-navy-950 font-bold text-[11px]">
+                  <th class="px-2 py-1.5 border border-slate-300">Éc. Mat</th>
+                  <th class="px-2 py-1.5 border border-slate-300">Sect.</th>
+                  <th class="px-2 py-1.5 border border-slate-300">Éc. Pri</th>
+                  <th class="px-2 py-1.5 border border-slate-300">Cl. Pri</th>
+                  <th class="px-2 py-1.5 border border-slate-300 bg-gold-100">Tot Éc.</th>
+
+                  <th class="px-2 py-1.5 border border-slate-300">EM H</th>
+                  <th class="px-2 py-1.5 border border-slate-300">EM F</th>
+                  <th class="px-2 py-1.5 border border-slate-300 bg-slate-200">EM T</th>
+                  <th class="px-2 py-1.5 border border-slate-300">EP H</th>
+                  <th class="px-2 py-1.5 border border-slate-300">EP F</th>
+                  <th class="px-2 py-1.5 border border-slate-300 bg-slate-200">EP T</th>
+                  <th class="px-2 py-1.5 border border-slate-300 bg-gold-100">Tot H</th>
+                  <th class="px-2 py-1.5 border border-slate-300 bg-gold-100">Tot F</th>
+                  <th class="px-2 py-1.5 border border-slate-300 bg-gold-200">Ens. T</th>
+
+                  <th class="px-2 py-1.5 border border-slate-300">UP EP</th>
+                  <th class="px-2 py-1.5 border border-slate-300">UP EM</th>
+                  <th class="px-2 py-1.5 border border-slate-300 bg-gold-100">Tot UP</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(cs => {
+                  const rec = state.db[state.trimestre][cs.id].stats;
+                  const t = getCSTotals(cs.id).stats;
+                  const rows = cs.actors.map((actor, idx) => {
+                    const r = rec[actor];
+                    const totEc = (Number(r.ecolesMat) || 0) + (Number(r.ecolesPri) || 0);
+                    const emT = (Number(r.ensMatH) || 0) + (Number(r.ensMatF) || 0);
+                    const epT = (Number(r.ensPriH) || 0) + (Number(r.ensPriF) || 0);
+                    const totH = (Number(r.ensMatH) || 0) + (Number(r.ensPriH) || 0);
+                    const totF = (Number(r.ensMatF) || 0) + (Number(r.ensPriF) || 0);
+                    const totUp = (Number(r.upEp) || 0) + (Number(r.upEm) || 0);
+
+                    const inp = (field) => !isDDEMP
+                      ? `<input type="number" min="0" class="cell-input" value="${r[field]}" onchange="setNestedNum('${cs.id}','stats','${actor}','${field}',this.value)" />`
+                      : `<span class="block text-right px-1.5">${fmt(r[field])}</span>`;
+
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        ${idx === 0 ? `<td rowspan="${cs.actors.length + 1}" class="px-3 py-2 border border-slate-300 font-extrabold text-navy-900 bg-navy-50/70 align-top">${cs.name}</td>` : ''}
+                        <td class="px-3 py-1.5 border border-slate-300 font-semibold whitespace-nowrap">${actor}</td>
+                        <td class="p-1 border border-slate-300">${inp('ecolesMat')}</td>
+                        <td class="p-1 border border-slate-300">${inp('sectionsMat')}</td>
+                        <td class="p-1 border border-slate-300">${inp('ecolesPri')}</td>
+                        <td class="p-1 border border-slate-300">${inp('classesPri')}</td>
+                        <td class="border border-slate-300 cell-auto">${fmt(totEc)}</td>
+
+                        <td class="p-1 border border-slate-300">${inp('ensMatH')}</td>
+                        <td class="p-1 border border-slate-300">${inp('ensMatF')}</td>
+                        <td class="border border-slate-300 cell-auto">${fmt(emT)}</td>
+                        <td class="p-1 border border-slate-300">${inp('ensPriH')}</td>
+                        <td class="p-1 border border-slate-300">${inp('ensPriF')}</td>
+                        <td class="border border-slate-300 cell-auto">${fmt(epT)}</td>
+                        <td class="border border-slate-300 cell-auto">${fmt(totH)}</td>
+                        <td class="border border-slate-300 cell-auto">${fmt(totF)}</td>
+                        <td class="border border-slate-300 cell-auto bg-gold-100/70">${fmt(totH + totF)}</td>
+
+                        <td class="p-1 border border-slate-300">${inp('upEp')}</td>
+                        <td class="p-1 border border-slate-300">${inp('upEm')}</td>
+                        <td class="border border-slate-300 cell-auto">${fmt(totUp)}</td>
+                      </tr>
+                    `;
+                  }).join('');
+
+                  return rows + `
+                    <tr class="row-total-cs">
+                      <td class="px-3 py-2 border border-gold-400">TOTAL ${cs.name}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ecolesMat)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.sectionsMat)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ecolesPri)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.classesPri)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ecolesMat + t.ecolesPri)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ensMatH)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ensMatF)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ensMatH + t.ensMatF)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ensPriH)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ensPriF)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ensPriH + t.ensPriF)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ensMatH + t.ensPriH)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ensMatF + t.ensPriF)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.ensMatH + t.ensMatF + t.ensPriH + t.ensPriF)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.upEp)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.upEm)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.upEp + t.upEm)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+              ${isDDEMP ? `
+                <tfoot>
+                  <tr class="row-total-ddemp">
+                    <td colspan="2" class="px-3 py-3 uppercase">TOTAL DDEMP COUFFO</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ecolesMat)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.sectionsMat)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ecolesPri)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.classesPri)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ecolesMat + d.ecolesPri)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ensMatH)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ensMatF)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ensMatH + d.ensMatF)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ensPriH)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ensPriF)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ensPriH + d.ensPriF)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ensMatH + d.ensPriH)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ensMatF + d.ensPriF)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.ensMatH + d.ensMatF + d.ensPriH + d.ensPriF)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.upEp)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.upEm)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(d.upEp + d.upEm)}</td>
+                  </tr>
+                </tfoot>
+              ` : ''}
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ONGLET 2 : ACTIVITÉS MENÉES
+     */
+    function renderActivitesTab() {
+      const isDDEMP = state.currentUser === 'DDEMP';
+      const list = isDDEMP ? CS_LIST : CS_LIST.filter(c => c.id === state.currentUser);
+      const d = getDDEMPTotals().act;
+
+      return `
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 text-white px-5 py-3.5 border-b-2 border-gold-500">
+            <h3 class="text-sm font-bold">2. Activités Menées (2.1 Visites classes • 2.2 Visites écoles • 2.3 Suivis D/EM &amp; D/EP • 2.4 Séances UP • 2.5 Formations groupées)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-navy-800 text-white text-[10px] uppercase">
+                  <th rowspan="2" class="px-3 py-2 border border-navy-600 text-left">CS</th>
+                  <th rowspan="2" class="px-3 py-2 border border-navy-600 text-left">Acteurs</th>
+                  <th colspan="3" class="px-1.5 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">2.1 Visites classes</th>
+                  <th colspan="3" class="px-1.5 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">2.2 Visites écoles</th>
+                  <th colspan="3" class="px-1.5 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">2.3a Suivis D/EM</th>
+                  <th colspan="3" class="px-1.5 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">2.3b Suivis D/EP</th>
+                  <th colspan="3" class="px-1.5 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">2.4 Séances UP</th>
+                  <th colspan="3" class="px-1.5 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">2.5 Form. groupées</th>
+                </tr>
+                <tr class="bg-navy-100 text-navy-950 font-bold text-[10px]">
+                  <th class="px-1.5 py-1.5 border border-slate-300">Prév</th><th class="px-1.5 py-1.5 border border-slate-300">Réal</th><th class="px-1.5 py-1.5 border border-slate-300 bg-gold-100">%</th>
+                  <th class="px-1.5 py-1.5 border border-slate-300">Prév</th><th class="px-1.5 py-1.5 border border-slate-300">Réal</th><th class="px-1.5 py-1.5 border border-slate-300 bg-gold-100">%</th>
+                  <th class="px-1.5 py-1.5 border border-slate-300">Prév</th><th class="px-1.5 py-1.5 border border-slate-300">Réal</th><th class="px-1.5 py-1.5 border border-slate-300 bg-gold-100">%</th>
+                  <th class="px-1.5 py-1.5 border border-slate-300">Prév</th><th class="px-1.5 py-1.5 border border-slate-300">Réal</th><th class="px-1.5 py-1.5 border border-slate-300 bg-gold-100">%</th>
+                  <th class="px-1.5 py-1.5 border border-slate-300">Prév</th><th class="px-1.5 py-1.5 border border-slate-300">Réal</th><th class="px-1.5 py-1.5 border border-slate-300 bg-gold-100">%</th>
+                  <th class="px-1.5 py-1.5 border border-slate-300">Prév</th><th class="px-1.5 py-1.5 border border-slate-300">Réal</th><th class="px-1.5 py-1.5 border border-slate-300 bg-gold-100">%</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(cs => {
+                  const rec = state.db[state.trimestre][cs.id].activites;
+                  const t = getCSTotals(cs.id).act;
+                  const rows = cs.actors.map((actor, idx) => {
+                    const r = rec[actor];
+                    const inp = (field) => !isDDEMP
+                      ? `<input type="number" min="0" class="cell-input" value="${r[field]}" onchange="setNestedNum('${cs.id}','activites','${actor}','${field}',this.value)" />`
+                      : `<span class="block text-right px-1">${fmt(r[field])}</span>`;
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        ${idx === 0 ? `<td rowspan="${cs.actors.length + 1}" class="px-3 py-2 border border-slate-300 font-extrabold text-navy-900 bg-navy-50/70 align-top">${cs.name}</td>` : ''}
+                        <td class="px-2.5 py-1.5 border border-slate-300 font-semibold whitespace-nowrap">${actor}</td>
+                        <td class="p-1 border border-slate-300">${inp('visiteClassePrev')}</td>
+                        <td class="p-1 border border-slate-300">${inp('visiteClasseReal')}</td>
+                        <td class="border border-slate-300 cell-auto">${pct(r.visiteClasseReal, r.visiteClassePrev)}</td>
+
+                        <td class="p-1 border border-slate-300">${inp('visiteEcolePrev')}</td>
+                        <td class="p-1 border border-slate-300">${inp('visiteEcoleReal')}</td>
+                        <td class="border border-slate-300 cell-auto">${pct(r.visiteEcoleReal, r.visiteEcolePrev)}</td>
+
+                        <td class="p-1 border border-slate-300">${inp('suiviDirEmPrev')}</td>
+                        <td class="p-1 border border-slate-300">${inp('suiviDirEmReal')}</td>
+                        <td class="border border-slate-300 cell-auto">${pct(r.suiviDirEmReal, r.suiviDirEmPrev)}</td>
+
+                        <td class="p-1 border border-slate-300">${inp('suiviDirEpPrev')}</td>
+                        <td class="p-1 border border-slate-300">${inp('suiviDirEpReal')}</td>
+                        <td class="border border-slate-300 cell-auto">${pct(r.suiviDirEpReal, r.suiviDirEpPrev)}</td>
+
+                        <td class="p-1 border border-slate-300">${inp('seanceUpPrev')}</td>
+                        <td class="p-1 border border-slate-300">${inp('seanceUpReal')}</td>
+                        <td class="border border-slate-300 cell-auto">${pct(r.seanceUpReal, r.seanceUpPrev)}</td>
+
+                        <td class="p-1 border border-slate-300">${inp('formGrpPrev')}</td>
+                        <td class="p-1 border border-slate-300">${inp('formGrpReal')}</td>
+                        <td class="border border-slate-300 cell-auto">${pct(r.formGrpReal, r.formGrpPrev)}</td>
+                      </tr>
+                    `;
+                  }).join('');
+
+                  return rows + `
+                    <tr class="row-total-cs">
+                      <td class="px-2.5 py-2 border border-gold-400">TOTAL ${cs.name}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.visiteClassePrev)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.visiteClasseReal)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${pct(t.visiteClasseReal, t.visiteClassePrev)}</td>
+
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.visiteEcolePrev)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.visiteEcoleReal)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${pct(t.visiteEcoleReal, t.visiteEcolePrev)}</td>
+
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.suiviDirEmPrev)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.suiviDirEmReal)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${pct(t.suiviDirEmReal, t.suiviDirEmPrev)}</td>
+
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.suiviDirEpPrev)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.suiviDirEpReal)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${pct(t.suiviDirEpReal, t.suiviDirEpPrev)}</td>
+
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.seanceUpPrev)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.seanceUpReal)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${pct(t.seanceUpReal, t.seanceUpPrev)}</td>
+
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.formGrpPrev)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${fmt(t.formGrpReal)}</td>
+                      <td class="px-1.5 py-2 border border-gold-400 text-right">${pct(t.formGrpReal, t.formGrpPrev)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+              ${isDDEMP ? `
+                <tfoot>
+                  <tr class="row-total-ddemp">
+                    <td colspan="2" class="px-3 py-3 uppercase">TOTAL DDEMP COUFFO</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.visiteClassePrev)}</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.visiteClasseReal)}</td>
+                    <td class="px-1.5 py-3 text-right">${pct(d.visiteClasseReal, d.visiteClassePrev)}</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.visiteEcolePrev)}</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.visiteEcoleReal)}</td>
+                    <td class="px-1.5 py-3 text-right">${pct(d.visiteEcoleReal, d.visiteEcolePrev)}</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.suiviDirEmPrev)}</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.suiviDirEmReal)}</td>
+                    <td class="px-1.5 py-3 text-right">${pct(d.suiviDirEmReal, d.suiviDirEmPrev)}</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.suiviDirEpPrev)}</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.suiviDirEpReal)}</td>
+                    <td class="px-1.5 py-3 text-right">${pct(d.suiviDirEpReal, d.suiviDirEpPrev)}</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.seanceUpPrev)}</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.seanceUpReal)}</td>
+                    <td class="px-1.5 py-3 text-right">${pct(d.seanceUpReal, d.seanceUpPrev)}</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.formGrpPrev)}</td>
+                    <td class="px-1.5 py-3 text-right">${fmt(d.formGrpReal)}</td>
+                    <td class="px-1.5 py-3 text-right">${pct(d.formGrpReal, d.formGrpPrev)}</td>
+                  </tr>
+                </tfoot>
+              ` : ''}
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ONGLET 3 : ACTIVITÉS DU TRIMESTRE (CONCERTATIONS + AUTRES ACTIVITÉS)
+     */
+    function renderTrimestreTab() {
+      const isDDEMP = state.currentUser === 'DDEMP';
+      const list = isDDEMP ? CS_LIST : CS_LIST.filter(c => c.id === state.currentUser);
+      const dConc = getDDEMPTotals().conc;
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- 3.1 Concertations -->
+          <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-navy-900 text-white px-5 py-3.5 border-b-2 border-gold-500">
+              <h3 class="text-sm font-bold">3.1 Concertations Trimestrielles</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse">
+                <thead class="bg-navy-100 text-navy-950 font-bold">
+                  <tr>
+                    <th class="px-3 py-2 border border-slate-300 text-left">CS</th>
+                    <th class="px-3 py-2 border border-slate-300 text-left">Acteurs</th>
+                    <th class="px-2 py-2 border border-slate-300 text-right">Prévu</th>
+                    <th class="px-2 py-2 border border-slate-300 text-right">Réalisées</th>
+                    <th class="px-2 py-2 border border-slate-300 text-right bg-gold-100">%</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(cs => {
+                    const conc = state.db[state.trimestre][cs.id].concertations;
+                    const t = getCSTotals(cs.id).conc;
+                    const rows = cs.actors.map((actor, idx) => {
+                      const r = conc[actor];
+                      return `
+                        <tr>
+                          ${idx === 0 ? `<td rowspan="${cs.actors.length + 1}" class="px-3 py-2 border border-slate-300 font-extrabold text-navy-900 bg-navy-50/70 align-top">${cs.name}</td>` : ''}
+                          <td class="px-3 py-1.5 border border-slate-300 font-semibold">${actor}</td>
+                          <td class="p-1 border border-slate-300">
+                            ${!isDDEMP
+                              ? `<input type="number" min="0" class="cell-input" value="${r.prevu}" onchange="setNestedNum('${cs.id}','concertations','${actor}','prevu',this.value)" />`
+                              : `<span class="block text-right px-1.5">${fmt(r.prevu)}</span>`}
+                          </td>
+                          <td class="p-1 border border-slate-300">
+                            ${!isDDEMP
+                              ? `<input type="number" min="0" class="cell-input" value="${r.realise}" onchange="setNestedNum('${cs.id}','concertations','${actor}','realise',this.value)" />`
+                              : `<span class="block text-right px-1.5">${fmt(r.realise)}</span>`}
+                          </td>
+                          <td class="border border-slate-300 cell-auto">${pct(r.realise, r.prevu)}</td>
+                        </tr>
+                      `;
+                    }).join('');
+                    return rows + `
+                      <tr class="row-total-cs">
+                        <td class="px-3 py-2 border border-gold-400">TOTAL ${cs.name}</td>
+                        <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.prevu)}</td>
+                        <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.realise)}</td>
+                        <td class="px-2 py-2 border border-gold-400 text-right">${pct(t.realise, t.prevu)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+                ${isDDEMP ? `
+                  <tfoot>
+                    <tr class="row-total-ddemp">
+                      <td colspan="2" class="px-3 py-2.5 uppercase">TOTAL DDEMP</td>
+                      <td class="px-2 py-2.5 text-right">${fmt(dConc.prevu)}</td>
+                      <td class="px-2 py-2.5 text-right">${fmt(dConc.realise)}</td>
+                      <td class="px-2 py-2.5 text-right">${pct(dConc.realise, dConc.prevu)}</td>
+                    </tr>
+                  </tfoot>
+                ` : ''}
+              </table>
+            </div>
+          </div>
+
+          <!-- 3.2 Autres activités -->
+          <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-navy-900 text-white px-5 py-3.5 border-b-2 border-gold-500 flex justify-between items-center">
+              <h3 class="text-sm font-bold">3.2 Autres Activités Menées (Lieux, Périodes, Désignation, Participants)</h3>
+              ${!isDDEMP ? `
+                <button onclick="addAutreAct('${state.currentUser}')" class="px-2.5 py-1 rounded bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs cursor-pointer no-print">
+                  + Ajouter une ligne
+                </button>
+              ` : ''}
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse">
+                <thead class="bg-navy-100 text-navy-950 font-bold">
+                  <tr>
+                    <th class="px-3 py-2 border border-slate-300 text-left">CS</th>
+                    <th class="px-3 py-2 border border-slate-300 text-left">Lieux</th>
+                    <th class="px-3 py-2 border border-slate-300 text-left">Périodes</th>
+                    <th class="px-3 py-2 border border-slate-300 text-left">Désignation</th>
+                    <th class="px-3 py-2 border border-slate-300 text-right">Participants</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(cs => {
+                    const arr = state.db[state.trimestre][cs.id].autresActivites || [];
+                    return arr.map((it, idx) => `
+                      <tr>
+                        <td class="px-3 py-2 border border-slate-300 font-bold text-navy-900 whitespace-nowrap">${cs.name}</td>
+                        <td class="p-1 border border-slate-300">
+                          ${!isDDEMP
+                            ? `<input type="text" class="cell-input cell-input-text" placeholder="Lieu..." value="${it.lieu}" onchange="setAutreAct('${cs.id}',${idx},'lieu',this.value)" />`
+                            : `<span>${it.lieu || '-'}</span>`}
+                        </td>
+                        <td class="p-1 border border-slate-300">
+                          ${!isDDEMP
+                            ? `<input type="text" class="cell-input cell-input-text" placeholder="Période..." value="${it.periode}" onchange="setAutreAct('${cs.id}',${idx},'periode',this.value)" />`
+                            : `<span>${it.periode || '-'}</span>`}
+                        </td>
+                        <td class="p-1 border border-slate-300">
+                          ${!isDDEMP
+                            ? `<input type="text" class="cell-input cell-input-text" placeholder="Désignation..." value="${it.designation}" onchange="setAutreAct('${cs.id}',${idx},'designation',this.value)" />`
+                            : `<span>${it.designation || '-'}</span>`}
+                        </td>
+                        <td class="p-1 border border-slate-300">
+                          ${!isDDEMP
+                            ? `<input type="number" min="0" class="cell-input" value="${it.participants}" onchange="setAutreAct('${cs.id}',${idx},'participants',this.value)" />`
+                            : `<span class="block text-right font-semibold">${fmt(it.participants)}</span>`}
+                        </td>
+                      </tr>
+                    `).join('');
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ONGLET 4 : RÉSULTATS & IMPACTS (4.1 à 4.5)
+     */
+    function renderImpactsTab() {
+      const isDDEMP = state.currentUser === 'DDEMP';
+      const list = isDDEMP ? CS_LIST : CS_LIST.filter(c => c.id === state.currentUser);
+
+      return `
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 text-white px-5 py-3.5 border-b-2 border-gold-500">
+            <h3 class="text-sm font-bold">4. Résultats &amp; Impacts (Indicateurs 4.1 à 4.5 — Prévu, Réalisé, Bénéficiaires et % Couverture)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead class="bg-navy-100 text-navy-950 font-bold uppercase">
+                <tr>
+                  <th class="px-3 py-2.5 border border-slate-300 text-left">CS</th>
+                  <th class="px-3 py-2.5 border border-slate-300 text-left">Code</th>
+                  <th class="px-3 py-2.5 border border-slate-300 text-left">Indicateur de résultat / impact</th>
+                  <th class="px-3 py-2.5 border border-slate-300 text-right">Prévu</th>
+                  <th class="px-3 py-2.5 border border-slate-300 text-right">Total Réalisé</th>
+                  <th class="px-3 py-2.5 border border-slate-300 text-right bg-gold-100">% Couverture</th>
+                  <th class="px-3 py-2.5 border border-slate-300 text-right">Bénéficiaires</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(cs => {
+                  const imp = state.db[state.trimestre][cs.id].impacts;
+                  return IMPACT_ITEMS.map((it, idx) => {
+                    const r = imp[it.key];
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        ${idx === 0 ? `<td rowspan="${IMPACT_ITEMS.length}" class="px-3 py-2 border border-slate-300 font-extrabold text-navy-900 bg-navy-50/70 align-top">${cs.name}</td>` : ''}
+                        <td class="px-3 py-2 border border-slate-300 font-bold text-gold-700">${it.code}</td>
+                        <td class="px-3 py-2 border border-slate-300 font-medium text-slate-800">${it.label}</td>
+                        <td class="p-1 border border-slate-300">
+                          ${!isDDEMP
+                            ? `<input type="number" min="0" class="cell-input" value="${r.prevu}" onchange="setNestedNum('${cs.id}','impacts','${it.key}','prevu',this.value)" />`
+                            : `<span class="block text-right px-1.5">${fmt(r.prevu)}</span>`}
+                        </td>
+                        <td class="p-1 border border-slate-300">
+                          ${!isDDEMP
+                            ? `<input type="number" min="0" class="cell-input" value="${r.realise}" onchange="setNestedNum('${cs.id}','impacts','${it.key}','realise',this.value)" />`
+                            : `<span class="block text-right px-1.5">${fmt(r.realise)}</span>`}
+                        </td>
+                        <td class="border border-slate-300 cell-auto bg-gold-100/50">${pct(r.realise, r.prevu)}</td>
+                        <td class="p-1 border border-slate-300">
+                          ${!isDDEMP
+                            ? `<input type="number" min="0" class="cell-input" value="${r.beneficiaires}" onchange="setNestedNum('${cs.id}','impacts','${it.key}','beneficiaires',this.value)" />`
+                            : `<span class="block text-right px-1.5 font-semibold">${fmt(r.beneficiaires)}</span>`}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('');
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ONGLET 5 : RÉSULTATS ÉVALUATION (CI à CM2)
+     */
+    function renderEvaluationTab() {
+      const isDDEMP = state.currentUser === 'DDEMP';
+      const list = isDDEMP ? CS_LIST : CS_LIST.filter(c => c.id === state.currentUser);
+      const ddemp = getDDEMPTotals();
+
+      return `
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 text-white px-5 py-3.5 border-b-2 border-gold-500">
+            <h3 class="text-sm font-bold">5. Synthèse des Résultats d'Évaluation Trimestrielle (CI, CP, CE1, CE2, CM1, CM2)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-navy-800 text-white text-[11px] uppercase">
+                  <th rowspan="2" class="px-3 py-2 border border-navy-600 text-left">CS</th>
+                  <th rowspan="2" class="px-3 py-2 border border-navy-600 text-center">Niveau</th>
+                  <th colspan="3" class="px-2 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">Inscrits</th>
+                  <th colspan="3" class="px-2 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">Évalués</th>
+                  <th colspan="3" class="px-2 py-1.5 border border-navy-600 text-center bg-navy-900 text-gold-400">Ayant la moyenne</th>
+                  <th colspan="3" class="px-2 py-1.5 border border-navy-600 text-center bg-gold-600 text-navy-950 font-extrabold">Taux de réussite (%)</th>
+                </tr>
+                <tr class="bg-navy-100 text-navy-950 font-bold text-[11px]">
+                  <th class="px-2 py-1.5 border border-slate-300">F</th><th class="px-2 py-1.5 border border-slate-300">G</th><th class="px-2 py-1.5 border border-slate-300 bg-slate-200">Total</th>
+                  <th class="px-2 py-1.5 border border-slate-300">F</th><th class="px-2 py-1.5 border border-slate-300">G</th><th class="px-2 py-1.5 border border-slate-300 bg-slate-200">Total</th>
+                  <th class="px-2 py-1.5 border border-slate-300">F</th><th class="px-2 py-1.5 border border-slate-300">G</th><th class="px-2 py-1.5 border border-slate-300 bg-gold-100">Total</th>
+                  <th class="px-2 py-1.5 border border-slate-300 bg-gold-100">% F</th><th class="px-2 py-1.5 border border-slate-300 bg-gold-100">% G</th><th class="px-2 py-1.5 border border-slate-300 bg-gold-200">% Tot</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(cs => {
+                  const ev = state.db[state.trimestre][cs.id].evaluation;
+                  const t = getCSTotals(cs.id).evalTot;
+                  const rows = EVAL_LEVELS.map((lvl, idx) => {
+                    const r = ev[lvl];
+                    const insT = (Number(r.inscritsF) || 0) + (Number(r.inscritsG) || 0);
+                    const evaT = (Number(r.evaluesF) || 0) + (Number(r.evaluesG) || 0);
+                    const moyT = (Number(r.moyenneF) || 0) + (Number(r.moyenneG) || 0);
+                    const inp = (field) => !isDDEMP
+                      ? `<input type="number" min="0" class="cell-input" value="${r[field]}" onchange="setNestedNum('${cs.id}','evaluation','${lvl}','${field}',this.value)" />`
+                      : `<span class="block text-right px-1.5">${fmt(r[field])}</span>`;
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        ${idx === 0 ? `<td rowspan="${EVAL_LEVELS.length + 1}" class="px-3 py-2 border border-slate-300 font-extrabold text-navy-900 bg-navy-50/70 align-top">${cs.name}</td>` : ''}
+                        <td class="px-3 py-1.5 border border-slate-300 font-bold text-center text-navy-900">${lvl}</td>
+                        <td class="p-1 border border-slate-300">${inp('inscritsF')}</td>
+                        <td class="p-1 border border-slate-300">${inp('inscritsG')}</td>
+                        <td class="border border-slate-300 cell-auto">${fmt(insT)}</td>
+                        <td class="p-1 border border-slate-300">${inp('evaluesF')}</td>
+                        <td class="p-1 border border-slate-300">${inp('evaluesG')}</td>
+                        <td class="border border-slate-300 cell-auto">${fmt(evaT)}</td>
+                        <td class="p-1 border border-slate-300">${inp('moyenneF')}</td>
+                        <td class="p-1 border border-slate-300">${inp('moyenneG')}</td>
+                        <td class="border border-slate-300 cell-auto bg-gold-100/50">${fmt(moyT)}</td>
+                        <td class="border border-slate-300 cell-auto">${pct(r.moyenneF, r.evaluesF)}</td>
+                        <td class="border border-slate-300 cell-auto">${pct(r.moyenneG, r.evaluesG)}</td>
+                        <td class="border border-slate-300 cell-auto bg-gold-100">${pct(moyT, evaT)}</td>
+                      </tr>
+                    `;
+                  }).join('');
+                  return rows + `
+                    <tr class="row-total-cs">
+                      <td class="px-3 py-2 border border-gold-400 text-center">TOTAL</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.inscritsF)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.inscritsG)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.inscritsT)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.evaluesF)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.evaluesG)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.evaluesT)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.moyenneF)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.moyenneG)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${fmt(t.moyenneT)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${pct(t.moyenneF, t.evaluesF)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${pct(t.moyenneG, t.evaluesG)}</td>
+                      <td class="px-2 py-2 border border-gold-400 text-right">${pct(t.moyenneT, t.evaluesT)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+              ${isDDEMP ? `
+                <tfoot>
+                  <tr class="row-total-ddemp">
+                    <td colspan="2" class="px-3 py-3 uppercase">TOTAL DDEMP COUFFO</td>
+                    <td class="px-2 py-3 text-right">${fmt(ddemp.evalTot.inscritsF)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(ddemp.evalTot.inscritsG)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(ddemp.evalTot.inscritsT)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(ddemp.evalTot.evaluesF)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(ddemp.evalTot.evaluesG)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(ddemp.evalTot.evaluesT)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(ddemp.evalTot.moyenneF)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(ddemp.evalTot.moyenneG)}</td>
+                    <td class="px-2 py-3 text-right">${fmt(ddemp.evalTot.moyenneT)}</td>
+                    <td class="px-2 py-3 text-right">${pct(ddemp.evalTot.moyenneF, ddemp.evalTot.evaluesF)}</td>
+                    <td class="px-2 py-3 text-right">${pct(ddemp.evalTot.moyenneG, ddemp.evalTot.evaluesG)}</td>
+                    <td class="px-2 py-3 text-right">${pct(ddemp.evalTot.moyenneT, ddemp.evalTot.evaluesT)}</td>
+                  </tr>
+                </tfoot>
+              ` : ''}
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ONGLET 6 : PROBLÈMES MAJEURS
+     */
+    function renderProblemesTab() {
+      const isDDEMP = state.currentUser === 'DDEMP';
+      const list = isDDEMP ? CS_LIST : CS_LIST.filter(c => c.id === state.currentUser);
+
+      return `
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 text-white px-5 py-3.5 border-b-2 border-gold-500 flex justify-between items-center">
+            <h3 class="text-sm font-bold">6. Problèmes Majeurs Identifiés (Ordre, Désignation, Ampleur %, Observations)</h3>
+            ${!isDDEMP ? `
+              <button onclick="addProbleme('${state.currentUser}')" class="px-3 py-1 rounded bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs cursor-pointer no-print">
+                + Ajouter un problème
+              </button>
+            ` : ''}
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead class="bg-navy-100 text-navy-950 font-bold uppercase">
+                <tr>
+                  <th class="px-3 py-2.5 border border-slate-300 text-left w-36">CS</th>
+                  <th class="px-3 py-2.5 border border-slate-300 text-center w-16">Ordre</th>
+                  <th class="px-3 py-2.5 border border-slate-300 text-left">Désignation des problèmes majeurs</th>
+                  <th class="px-3 py-2.5 border border-slate-300 text-right w-28">Ampleur (%)</th>
+                  <th class="px-3 py-2.5 border border-slate-300 text-left">Observations / Approches de solutions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(cs => {
+                  const probs = state.db[state.trimestre][cs.id].problemes || [];
+                  return probs.map((p, idx) => `
+                    <tr>
+                      <td class="px-3 py-2 border border-slate-300 font-extrabold text-navy-900">${cs.name}</td>
+                      <td class="px-3 py-2 border border-slate-300 text-center font-bold text-gold-700">${idx + 1}</td>
+                      <td class="p-1.5 border border-slate-300">
+                        ${!isDDEMP
+                          ? `<input type="text" class="cell-input cell-input-text" placeholder="Désignation du problème..." value="${p.designation}" onchange="setProbleme('${cs.id}',${idx},'designation',this.value)" />`
+                          : `<span class="font-medium">${p.designation || 'Néant'}</span>`}
+                      </td>
+                      <td class="p-1.5 border border-slate-300">
+                        ${!isDDEMP
+                          ? `<input type="number" min="0" max="100" class="cell-input" value="${p.ampleur}" onchange="setProbleme('${cs.id}',${idx},'ampleur',this.value)" />`
+                          : `<span class="block text-right font-bold text-navy-900 px-2">${p.ampleur}%</span>`}
+                      </td>
+                      <td class="p-1.5 border border-slate-300">
+                        ${!isDDEMP
+                          ? `<input type="text" class="cell-input cell-input-text" placeholder="Observations / Solutions..." value="${p.observation}" onchange="setProbleme('${cs.id}',${idx},'observation',this.value)" />`
+                          : `<span>${p.observation || '-'}</span>`}
+                      </td>
+                    </tr>
+                  `).join('');
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ONGLET 7 : COMMENTAIRES & ANALYSES
+     */
+    function renderCommentairesTab() {
+      const isDDEMP = state.currentUser === 'DDEMP';
+      const list = isDDEMP ? CS_LIST : CS_LIST.filter(c => c.id === state.currentUser);
+
+      return `
+        <div class="space-y-4">
+          ${list.map(cs => {
+            const txt = state.db[state.trimestre][cs.id].commentaire || '';
+            return `
+              <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-navy-900 text-white px-5 py-2.5 border-b-2 border-gold-500 flex justify-between items-center">
+                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-gold-400">7. Commentaires &amp; Analyses — CS ${cs.name}</h4>
+                  <span class="text-[11px] text-slate-300">${cs.actors.join(' • ')}</span>
+                </div>
+                <div class="p-4">
+                  ${!isDDEMP
+                    ? `<textarea rows="5" class="w-full rounded-xl border border-slate-300 p-3 text-sm text-navy-950 focus:outline-none focus:border-gold-600" placeholder="Rédigez ici votre analyse trimestrielle, les points forts et les recommandations..." onchange="setCommentaire('${cs.id}', this.value)">${txt}</textarea>`
+                    : `<p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${txt || '<span class="italic text-slate-400">Aucun commentaire renseigné par cette CS.</span>'}</p>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /**
+     * IMPORT / EXPORT JSON PAR CS ET TÉLÉCHARGEMENT HTML / PDF EN TEMPS RÉEL
+     */
+    function exportCSJson(csId) {
+      saveDB(false);
+      const csObj = CS_LIST.find(c => c.id === csId);
+      const payload = {
+        type: 'DDEMP_COUFFO_CS_EXPORT',
+        trimestre: state.trimestre,
+        csId: csId,
+        csName: csObj.name,
+        exportedAt: new Date().toISOString(),
+        record: state.db[state.trimestre][csId]
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CANEVAS_${csId}_${state.trimestre}_2026_2027.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Fichier de synchronisation de ${csObj.name} exporté ! Transmettez-le à la DDEMP.`);
+    }
+
+    function importCSJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.type === 'DDEMP_COUFFO_CS_EXPORT' && parsed.csId && parsed.record) {
+            const trim = parsed.trimestre || state.trimestre;
+            ensureTrimestre(trim);
+            state.db[trim][parsed.csId] = parsed.record;
+            saveDB(false);
+            renderWorkspace();
+            showToast(`Données de ${parsed.csName} (${trim}) synchronisées et fusionnées avec succès !`);
+          } else {
+            showToast('Fichier JSON invalide. Veuillez sélectionner un export CS officiel.', 'error');
+          }
+        } catch (err) {
+          showToast('Impossible de lire ce fichier JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function exportPDF() {
+      if (!state.currentUser) return;
+      const filename = `DDEMP_Couffo_${state.currentUser}_${state.trimestre}_2026_2027.pdf`;
+      showToast('Téléchargement du fichier PDF en cours...');
+
+      const headerSource = document.getElementById('official-print-header');
+      const mainSource = document.getElementById('main-content');
+
+      // Construction d'un conteneur propre incluant l'en-tête officiel et les valeurs saisies rendues en texte net
+      const wrapper = document.createElement('div');
+      wrapper.style.padding = '12px';
+      wrapper.style.backgroundColor = '#FFFFFF';
+      wrapper.style.color = '#0F172A';
+      wrapper.style.fontFamily = "'Inter', sans-serif";
+
+      const headerClone = headerSource.cloneNode(true);
+      headerClone.classList.remove('hidden', 'print-only');
+      headerClone.style.display = 'block';
+      wrapper.appendChild(headerClone);
+
+      const contentClone = mainSource.cloneNode(true);
+      contentClone.querySelectorAll('.no-print').forEach(el => el.remove());
+
+      // Remplacement des champs input/textarea clonés par leurs valeurs saisies pour un rendu PDF impeccable
+      const origInputs = mainSource.querySelectorAll('input, textarea');
+      const cloneInputs = contentClone.querySelectorAll('input, textarea');
+      origInputs.forEach((origEl, index) => {
+        const cloneEl = cloneInputs[index];
+        if (!cloneEl) return;
+        const valSpan = document.createElement('div');
+        if (origEl.tagName === 'TEXTAREA') {
+          valSpan.textContent = origEl.value || 'Néant';
+          valSpan.style.whiteSpace = 'pre-wrap';
+          valSpan.style.fontSize = '11px';
+          valSpan.style.padding = '4px';
+        } else {
+          const isText = origEl.classList.contains('cell-input-text');
+          valSpan.textContent = isText ? (origEl.value || '-') : fmt(origEl.value);
+          valSpan.style.textAlign = isText ? 'left' : 'right';
+          valSpan.style.fontWeight = '600';
+          valSpan.style.fontSize = '10px';
+          valSpan.style.padding = '2px 4px';
+        }
+        cloneEl.parentNode.replaceChild(valSpan, cloneEl);
+      });
+
+      wrapper.appendChild(contentClone);
+
+      if (typeof html2pdf !== 'undefined') {
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        };
+        html2pdf().set(opt).from(wrapper).save().then(() => {
+          showToast(`Fichier PDF téléchargé : ${filename}`);
+        }).catch(() => {
+          window.print();
+        });
+      } else {
+        window.print();
+      }
+    }
+
+    function downloadAppHTML() {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'DDEMP_Couffo_Revue_Trimestrielle_2026_2027.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Application complète téléchargée (.html) !');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDB();
+    });
+  </script>
+</body>
+</html>
+```
